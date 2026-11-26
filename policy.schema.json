@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal model routing policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "preferences_as_of",
+    "evidence_basis",
+    "objective",
+    "models",
+    "routing",
+    "escalation",
+    "orchestration"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "preferences_as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "evidence_basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "models": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "display_name",
+          "cost_tier",
+          "user_observation",
+          "roles"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cost_tier": {
+            "enum": ["economy", "standard", "premium", "unknown"]
+          },
+          "user_observation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "roles": {
+            "$ref": "#/$defs/strings"
+          }
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "by_task"],
+      "properties": {
+        "default": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by_task": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/strings"
+          }
+        }
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stalled_after_attempts",
+        "attempt_definition",
+        "triggers",
+        "handoff_required",
+        "high_risk_review"
+      ],
+      "properties": {
+        "stalled_after_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt_definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "triggers": {
+          "$ref": "#/$defs/strings"
+        },
+        "handoff_required": {
+          "$ref": "#/$defs/strings"
+        },
+        "high_risk_review": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "orchestration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prefer_existing_agent_when_scope_and_capability_match",
+        "separate_planning_from_routine_execution",
+        "require_verified_model_availability",
+        "allow_unapproved_paid_execution",
+        "require_explicit_cost_authorization_for_new_premium_work",
+        "recommendation_fields",
+        "provider_binding_rule",
+        "pricing_rule",
+        "workspace_rule",
+        "update_rule"
+      ],
+      "properties": {
+        "prefer_existing_agent_when_scope_and_capability_match": {
+          "type": "boolean"
+        },
+        "separate_planning_from_routine_execution": {
+          "type": "boolean"
+        },
+        "require_verified_model_availability": {
+          "type": "boolean"
+        },
+        "allow_unapproved_paid_execution": {
+          "type": "boolean"
+        },
+        "require_explicit_cost_authorization_for_new_premium_work": {
+          "type": "boolean"
+        },
+        "recommendation_fields": {
+          "$ref": "#/$defs/strings"
+        },
+        "provider_binding_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pricing_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspace_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "update_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

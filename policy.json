@@ -1,0 +1,121 @@
+{
+  "$schema": "./policy.schema.json",
+  "schema_version": "1.0.0",
+  "preferences_as_of": "2026-11-26",
+  "evidence_basis": "User-reported subjective observations as of 2026-11-26; not universal benchmark results, verified prices, or provider specifications.",
+  "objective": "Minimize expected total cost of completing work correctly, including rework, while reserving premium models for difficult decisions, complex implementation, and independent review, and delegating well-specified routine work to economical models.",
+  "models": {
+    "grok": {
+      "display_name": "Grok 4.7",
+      "cost_tier": "economy",
+      "user_observation": "Inexpensive and useful for routine coding, testing, CI, documentation, and executing well-defined plans; comparatively weaker reasoning.",
+      "roles": [
+        "routine_implementation",
+        "routine_debugging",
+        "testing",
+        "documentation",
+        "ci",
+        "scaffolding"
+      ]
+    },
+    "sol": {
+      "display_name": "GPT-6.2 Sol",
+      "cost_tier": "premium",
+      "user_observation": "Preferred model for complex reasoning, architecture, planning, and independent review in the user's experience. Expensive.",
+      "roles": [
+        "architecture",
+        "complex_reasoning",
+        "planning",
+        "independent_review",
+        "security_review"
+      ]
+    },
+    "opus": {
+      "display_name": "Claude Opus 5.5",
+      "cost_tier": "premium",
+      "user_observation": "Preferred model for difficult coding, implementation, and debugging in the user's experience. Expensive.",
+      "roles": [
+        "complex_implementation",
+        "deep_debugging",
+        "systems_programming",
+        "difficult_refactoring"
+      ]
+    },
+    "neon": {
+      "display_name": "Gemini Neon",
+      "cost_tier": "premium",
+      "user_observation": "Preferred all-rounder for broad multidisciplinary tasks and cross-repository integration in the user's experience. Expensive.",
+      "roles": [
+        "cross_repository_integration",
+        "research_and_implementation",
+        "full_stack",
+        "multidisciplinary_work"
+      ]
+    }
+  },
+  "routing": {
+    "default": "grok",
+    "by_task": {
+      "routine_implementation": ["grok"],
+      "routine_debugging": ["grok"],
+      "testing": ["grok"],
+      "documentation": ["grok"],
+      "ci": ["grok"],
+      "scaffolding": ["grok"],
+      "architecture": ["sol", "neon"],
+      "complex_reasoning": ["sol", "neon"],
+      "planning": ["sol", "neon"],
+      "independent_review": ["sol", "opus"],
+      "security_review": ["sol", "opus"],
+      "complex_implementation": ["opus", "neon"],
+      "deep_debugging": ["opus", "sol"],
+      "systems_programming": ["opus", "sol"],
+      "difficult_refactoring": ["opus", "neon"],
+      "cross_repository_integration": ["neon", "sol"],
+      "research_and_implementation": ["neon", "sol"],
+      "full_stack": ["neon", "opus"],
+      "multidisciplinary_work": ["neon", "sol"]
+    }
+  },
+  "escalation": {
+    "stalled_after_attempts": 2,
+    "attempt_definition": "A reproducible, evidence-driven attempt with a materially different hypothesis and a measurable result; do not count trivial retries.",
+    "triggers": [
+      "repeated failures without measurable progress",
+      "unclear or contradictory architecture",
+      "security-critical or irreversible operations",
+      "unexpected cross-component dependency",
+      "novel difficult implementation",
+      "high risk or high uncertainty justifying immediate premium escalation"
+    ],
+    "handoff_required": [
+      "task and acceptance criteria",
+      "repository and branch",
+      "exact failure logs",
+      "attempted hypotheses and results",
+      "reproduction commands",
+      "remaining uncertainty"
+    ],
+    "high_risk_review": "Require an independent reviewer for high-risk, security-critical, privileged, destructive, or otherwise irreversible implementations; a second model does not replace tests or human authorization."
+  },
+  "orchestration": {
+    "prefer_existing_agent_when_scope_and_capability_match": true,
+    "separate_planning_from_routine_execution": true,
+    "require_verified_model_availability": true,
+    "allow_unapproved_paid_execution": false,
+    "require_explicit_cost_authorization_for_new_premium_work": true,
+    "recommendation_fields": [
+      "task",
+      "action_resume_or_new",
+      "model_label",
+      "reason",
+      "cost_tier",
+      "acceptance_criteria",
+      "escalation_trigger"
+    ],
+    "provider_binding_rule": "Display names are personal user labels, not provider API model identifiers. Keep provider-specific IDs separate and resolve exact available IDs in the orchestrator before execution. If a preferred model is unavailable, disclose that explicitly rather than silently substituting another model.",
+    "pricing_rule": "Cost tiers are relative user preferences, not price quotes. Verify actual prices and budget before making monetary estimates. Do not assume premium models have identical prices.",
+    "workspace_rule": "Scope agents to the relevant project; use separate branches or worktrees when writes can overlap. Preserve useful existing sessions and hand off via committed state and reproducible evidence.",
+    "update_rule": "Record new user observations with a date in policy.json and CHANGELOG.md. Do not silently change personal rankings based on general benchmarks or a single run."
+  }
+}
