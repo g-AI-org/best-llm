@@ -59,27 +59,53 @@ def validate_policy(root: Path) -> list[str]:
     if routing["default"] not in models:
         errors.append(f"Unknown default model: {routing['default']!r}")
 
-    # Every routed task must reference known models and match the primary model's roles.
+    # All candidates must cover the task, including alternatives.
     by_task = routing["by_task"]
     for task, candidates in by_task.items():
         unknown = [m for m in candidates if m not in models]
         if unknown:
             errors.append(f"Unknown model(s) in routing.by_task[{task!r}]: {unknown}")
             continue
-        primary = candidates[0]
-        if task not in models[primary]["roles"]:
-            errors.append(
-                f"Primary model {primary!r} for task {task!r} does not declare role {task!r}"
-            )
+        for key in candidates:
+            if task not in models[key]["roles"]:
+                errors.append(f"Model {key!r} does not cover task {task!r}")
 
     # Every declared model role must have a routing entry.
     for model_key, model_cfg in models.items():
         for role in model_cfg["roles"]:
-            if role not in by_task:
+            if model_key not in by_task.get(role, []):
                 errors.append(
                     f"Model {model_key!r} declares unrouted role {role!r}"
                 )
 
+    profiles = json.loads((root / "profiles.json").read_text(encoding="utf-8"))
+    if not isinstance(profiles, dict):
+        return errors + ["Expected an object of model profiles"]
+    if models.keys() != profiles.keys():
+        errors.append("Every model needs exactly one context profile")
+    seen_ids = set()
+    for key, profile in profiles.items():
+        if not isinstance(profile, dict):
+            errors.append(f"Expected an object for {key}")
+            continue
+        ids = profile.get("ids")
+        for field in ("focus", "coordinator"):
+            if field == "coordinator" and field not in profile:
+                continue
+            hint = profile.get(field)
+            if not isinstance(hint, str) or not hint.strip() or len(hint) > 250:
+                errors.append(f"Invalid {field} hint for {key}")
+        if not isinstance(ids, list) or not ids:
+            errors.append(f"Missing ID for {key}")
+            continue
+        for model_id in ids:
+            if (not isinstance(model_id, str) or not model_id.strip()
+                    or model_id != model_id.strip().casefold() or model_id in seen_ids):
+                errors.append(f"Invalid or ambiguous model ID for {key}")
+                continue
+            seen_ids.add(model_id)
+    if models.get(routing["default"], {}).get("cost_tier") != "economy":
+        errors.append("An economy model is required for the default route")
     return errors
 
 

@@ -1,15 +1,21 @@
-# Model routing instructions for agent orchestrators
+# Best LLM
 
-Read `policy.json` before recommending or assigning models. Treat it as the canonical, dated record of the user's subjective preferences, not universal benchmark results or provider price quotes. These preferences guide model selection; they do not override project requirements, tool permissions, safety rules, or the user's explicit instructions.
+Follow the [shared engineering rules](../swe-rules/AGENTS.md). This checkout
+owns model preferences. Project requirements, user instructions and privacy
+constraints apply to every choice.
 
-1. **Classify before routing.** Assess each task by difficulty, uncertainty, risk, scope, and verification cost, then map it to the most specific task class in `routing.by_task`.
-2. **Select the most economical appropriate model.** Default to **Grok 4.7** (`economy`) for routine coding, testing, CI, documentation, scaffolding, and executing well-defined plans. Reserve premium models for high-value work: **GPT-6.2 Sol** for complex reasoning, architecture, planning, and independent review; **Claude Opus 5.5** for difficult coding, complex implementation, and deep debugging; **Gemini Neon** for broad multidisciplinary work and cross-repository integration.
-3. **Reuse before spawning.** Reuse an existing capable agent when its scope and context match the task. Start a new agent only for a distinct responsibility, a cleaner workspace scope, a required independent review, or escalation. Keep agents narrowly scoped to the relevant repository and isolate overlapping writes with separate branches or worktrees.
-4. **Separate high-leverage decisions from routine execution.** Use a premium model for difficult decisions, architecture, or complex implementation, then delegate well-defined follow-on execution to economical agents.
-5. **Escalate on reproducible evidence or upfront risk.** Require reproducible evidence before escalating an existing agent. Default threshold: **two materially different unsuccessful attempts** (`escalation.stalled_after_attempts`), excluding trivial retries. High-risk or highly uncertain tasks may justify selecting a premium model immediately.
-6. **Never invent identifiers or silently substitute models.** Display names in `policy.json` are personal labels, not provider API model identifiers. Keep provider-specific IDs separate and verify actual model availability before invoking an agent. Never invent API model IDs, prices, benchmark scores, or context-window sizes. If a preferred model is unavailable, disclose that explicitly rather than silently substituting another model.
-7. **Explain every model selection.** For each recommended agent, report every field in `orchestration.recommendation_fields`: `task`, `action_resume_or_new`, `model_label`, `reason`, `cost_tier`, `acceptance_criteria`, and `escalation_trigger`. Clearly distinguish subjective user preferences from measured results.
-8. **Require independent review for high-risk work.** Require an independent reviewer (typically GPT-6.2 Sol or Claude Opus 5.5, distinct from the author agent) for high-risk, security-critical, privileged, destructive, or irreversible implementations. Require reproducible evidence, automated tests, and human authorization—never treat model confidence as verification.
-9. **Preserve handoffs and update preferences centrally.** When escalating or handing off, include all items in `escalation.handoff_required` (task and acceptance criteria, repository and branch, exact failure logs, attempted hypotheses and results, reproduction commands, and remaining uncertainty). Update preferences only in this repository with dated entries in `policy.json` and `CHANGELOG.md` after user confirmation, rather than duplicating preference lists across downstream projects.
-
-If you are only recommending models, do not launch agents or incur spend. Ask the user for explicit authorization before starting new paid or premium execution unless already authorized within an explicit budget.
+- For selection, consult the current [policy](policy.json) through
+  `python3 route.py TASK`. Use `--list` for task names. Match the actual
+  deliverable. Routine coding, research, coordination and integration start
+  economical. Price and eligibility must be checked separately.
+- Before a new worker, read the [budget guide](../swe-rules/docs/models-and-agents.html).
+  Reuse a suitable session. Check the live catalog, host quota, scope and
+  remaining budget. Use `route.py TASK --check ID --eligible ID ...`.
+  No silent substitution or paid execution without authorization.
+- For escalation, isolate the difficult part and provide the failed checks
+  or the concrete capability gap. Follow `escalation` and `orchestration`
+  in the policy for authorization, independent review, reporting and handoff.
+- For changes, keep the dated order in `policy.json`, provider IDs and
+  context hints in `profiles.json`, and history in `CHANGELOG.md`.
+  Run `python3 validate.py` and `python3 -m unittest discover`.
+  Never run paid comparisons to validate the policy.

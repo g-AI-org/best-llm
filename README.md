@@ -1,65 +1,67 @@
-# Best LLMs
+# Best LLM
 
-A standalone, lightweight, machine-readable model-selection policy for coding agents, AI orchestrators, and future software projects. It records personal, subjective model preferences as of a specific date—not universal benchmark results, provider price quotes, or API specifications.
+[The model policy](policy.json) is a dated ranking for this user's work.
+[Profiles](profiles.json) map provider IDs to compact context hints. The
+rankings describe preferences. They do not establish benchmark scores, live
+availability, pricing or account balances.
 
-## Current preferences — November 26, 2026
+## Choose a model
 
-| User's model label | Relative cost tier | Subjective preference & best fit |
-|---|---|---|
-| **Grok 4.7** | Economy | Routine coding, testing, CI, documentation, scaffolding, and executing well-defined plans. Comparatively weaker reasoning. |
-| **GPT-6.2 Sol** | Premium | Complex reasoning, architecture, planning, and independent review. Expensive. |
-| **Claude Opus 5.5** | Premium | Difficult coding, complex implementation, systems programming, and deep debugging. Expensive. |
-| **Gemini Neon** | Premium | Broad all-rounder for multidisciplinary tasks, full-stack work, and cross-repository integration. Expensive. |
+Use the current checkout at `g-ai/best-llm` ([private upstream](https://github.com/g-AI-org/best-llm)).
+Check whether a newer approved revision exists before routing a new wave.
+Keep local policy changes intact. If the remote cannot be checked, report that
+limitation and use the last verified local policy without automatic escalation.
 
-These are subjective observations from personal use, not universal benchmark rankings. Provider-specific API model identifiers, exact prices, benchmark scores, and context-window sizes are intentionally omitted.
+1. Reuse the current session where practical. Split out only necessary,
+   independent work. Pick a task with `python3 route.py --list`.
+2. Run `python3 route.py TASK`. The ordered entries come from
+   `routing.by_task`. Select the cheapest capable route using current
+   role-specific evidence. Multiple repositories or a coordinator with
+   a premium model do not establish difficulty.
+3. Resolve exact IDs from the live catalog. Apply the shared
+   [budget and privacy checks](../swe-rules/docs/models-and-agents.html).
+   Supply only eligible IDs. An unlisted or missing model needs a fresh
+   decision. The tool never substitutes a different model.
+4. Run the check below before dispatch. It checks the proposed ID against
+   the supplied evidence. The caller still verifies eligibility, quota and
+   authorization. This tool cannot grant permission or launch anything.
 
-## Default economic & escalation strategy
-
-- **Economy by default:** Delegate well-defined routine work to economical models (`Grok 4.7`).
-- **Premium for leverage:** Reserve premium models for difficult decisions, architecture, complex implementation, cross-repository integration, and independent review.
-- **Reuse existing agents:** Resume an existing agent when its scope and capability match; start a new one only for distinct scope, escalation, or independent review.
-- **Evidence-based escalation:** Require reproducible evidence before escalating an existing agent (default threshold: **2 materially different unsuccessful attempts**). High-risk or highly uncertain tasks may justify a premium model immediately.
-- **No silent substitution:** If a preferred model is unavailable in the active runtime, disclose that explicitly rather than silently substituting another model.
-- **Independent review:** Require an independent reviewer for high-risk, security-critical, privileged, destructive, or irreversible implementations.
-
-## Use in another orchestrator or project
-
-Paste this short instruction into any new agent orchestrator so it consults this repository before recommending or assigning models:
-
-> Before recommending or assigning models, read `AGENTS.md` and `policy.json` from `g-AI-org/best-llms` (or `~/gh/g-ai-org/best-llms/`). Select the most economical appropriate model, resume existing agents when scope and capability match, reserve premium models for high-leverage work, require reproducible evidence (default: 2 materially different failed attempts) before escalating, and require independent review for high-risk implementations. Never silently substitute an unavailable model—disclose unavailability instead. Explain every selection with task, resume/new, model label, reason, relative cost tier, acceptance criteria, and escalation trigger.
-
-Pin a commit SHA when you want reproducible decisions across runs, or follow `main` to pick up updated preferences automatically without editing each project's instructions. Project-specific safety rules and explicit user instructions always take precedence.
-
-## Repository files
-
-- `README.md` — purpose, current preferences, and usage instructions.
-- `AGENTS.md` — human-readable instructions for agent orchestrators.
-- `policy.json` — canonical machine-readable model preferences, task routing, and escalation rules.
-- `policy.schema.json` — JSON Schema (Draft 2020-12) for `policy.json`.
-- `validate.py` — schema validation plus model-reference, role-coverage, and display-name consistency checks.
-- `CHANGELOG.md` — dated history of preference and policy changes.
-- `.github/workflows/validate.yml` — automated GitHub Actions validation on push and pull requests.
-
-## Validation
-
-Using a virtual environment:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install jsonschema
-python validate.py
+```sh
+python3 route.py routine_implementation
+python3 route.py routine_implementation --check gemini-helium --eligible gemini-helium
 ```
 
-Or with `uv`:
+For an alternative, supply a short, non-sensitive `--evidence` summary.
+For a premium choice, also supply `--authorized` only when the user has
+already authorized that specific work or budget. Check paid use separately
+even for an economy model. Keep the escalation narrow and return routine
+follow-up to an economical route. Preserve the user's explicit model
+instructions and disclose unavailable options. Never place account details,
+prompts or secrets on a command line.
 
-```bash
-uv run --with jsonschema python validate.py
-```
+## Worker launches
 
-## Maintenance
+The optional [Antigravity hook](launch_guard.py) checks new T3 thread,
+batch and delegation calls. The workspace installs it for
+[`PreToolUse`](https://antigravity.google/docs/hooks/?tab=cli).
+It rejects missing model or provider choices and returns a request for
+review for premium or unknown IDs. Normal client permissions still apply.
+It never changes the request, contacts the provider or reads transcripts.
+The host can skip hooks on errors or in untrusted workspaces. Check actual
+model selections after launch and treat billing controls separately.
 
-- Update `policy.json` (including `preferences_as_of`) and `CHANGELOG.md` whenever your preferences change, then run `validate.py`.
-- Keep personal model labels separate from provider-specific API model IDs.
-- Do not add unverified prices, benchmark scores, context-window claims, or credentials/API keys.
-- Treat initial routing mappings and the 2-attempt escalation threshold as practical defaults to refine against real outcomes over time.
+Use the shared [conversation guidance](../swe-rules/docs/models-and-agents.html#dialogue)
+to offer direct user feedback where it would help. That choice is independent
+of the model and the spending decision.
+
+## Maintain the policy
+
+Update the date, routing, model profiles and [changelog](CHANGELOG.md) together.
+Keep exact model IDs separate from display names. Verify new aliases against a
+live provider catalog and keep historical observations distinct from measured
+data. Revisit the default when current evidence changes. A new ranking takes
+effect on the next read of the files, without editing downstream prompts.
+
+The selector uses the Python standard library. Validation also needs
+`jsonschema`. Run `python3 validate.py` and `python3 -m unittest discover`
+from this directory. Both run without model calls.

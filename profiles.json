@@ -1,0 +1,48 @@
+{
+  "helium": {
+    "ids": [
+      "gemini-helium"
+    ],
+    "focus": "Use one concrete example, a narrow file scope and the smallest check that proves the result. Report any remaining blocker precisely.",
+    "coordinator": "Use one concrete acceptance check per assignment. Keep the handoff small."
+  },
+  "hydrogen": {
+    "ids": [
+      "gemini-4-hydrogen"
+    ],
+    "focus": "Work from the supplied inputs, expected output and check. Flag assumptions that would expand the assignment."
+  },
+  "neon": {
+    "ids": [
+      "gemini-4-neon"
+    ],
+    "focus": "Isolate the hard coding failure using the reproduction and prior attempts. Verify the fix, then hand back unrelated routine work.",
+    "coordinator": "Keep this session focused on integration decisions. Reassess the cheapest capable option for each worker."
+  },
+  "sol": {
+    "ids": [
+      "gpt-6.2-sol"
+    ],
+    "focus": "Resolve the specified decision. State assumptions, compare feasible alternatives and identify the evidence that would change the conclusion.",
+    "coordinator": "State the decision and evidence needed, then scope routine implementation independently."
+  },
+  "astra": {
+    "ids": [
+      "gpt-6.3-astra"
+    ],
+    "focus": "Concentrate on the exceptional unresolved case. Check counterexamples and return a minimal, independently verifiable result.",
+    "coordinator": "Limit deep reasoning to unresolved decisions. Give routine work a separate cost check."
+  },
+  "grok": {
+    "ids": [
+      "grok-4.7"
+    ],
+    "focus": "Follow the bounded plan and report checks against the supplied acceptance criteria."
+  },
+  "opus": {
+    "ids": [
+      "claude-opus-5-5"
+    ],
+    "focus": "Trace the specific failure across interfaces, state the invariant and test the boundary that failed."
+  }
+}
