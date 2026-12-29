@@ -1,6 +1,7 @@
 # Best LLM
 
-Follow the [shared engineering rules](../swe-rules/AGENTS.md). This checkout
+Follow the [shared engineering rules](https://github.com/g-AI-org/swe-rules/blob/main/AGENTS.md)
+(local sibling `../swe-rules/AGENTS.md`). This checkout
 owns model preferences. Project requirements, user instructions and privacy
 constraints apply to every choice.
 
@@ -8,7 +9,8 @@ constraints apply to every choice.
   `python3 route.py TASK`. Use `--list` for task names. Match the actual
   deliverable. Routine coding, research, coordination and integration start
   economical. Price and eligibility must be checked separately.
-- Before a new worker, read the [budget guide](../swe-rules/docs/models-and-agents.html).
+- Before a new worker, read the [budget guide](https://github.com/g-AI-org/swe-rules/blob/main/docs/models-and-agents.html)
+  (local sibling `../swe-rules/docs/models-and-agents.html`).
   Reuse a suitable session. Check the live catalog, host quota, scope and
   remaining budget. Use `route.py TASK --check ID --eligible ID ...`.
   No silent substitution or paid execution without authorization.

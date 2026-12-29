@@ -7,7 +7,11 @@ availability, pricing or account balances.
 
 ## Choose a model
 
-Use the current checkout at `g-ai/best-llm` ([private upstream](https://github.com/g-AI-org/best-llm)).
+Use the current [best-llm](https://github.com/g-AI-org/best-llm) checkout.
+For the shared context generator, keep it next to
+[swe-rules](https://github.com/g-AI-org/swe-rules) under `g-ai/`.
+The selector runs independently of the context generator.
+
 Check whether a newer approved revision exists before routing a new wave.
 Keep local policy changes intact. If the remote cannot be checked, report that
 limitation and use the last verified local policy without automatic escalation.
@@ -19,7 +23,7 @@ limitation and use the last verified local policy without automatic escalation.
    role-specific evidence. Multiple repositories or a coordinator with
    a premium model do not establish difficulty.
 3. Resolve exact IDs from the live catalog. Apply the shared
-   [budget and privacy checks](../swe-rules/docs/models-and-agents.html).
+   [budget and privacy checks](https://github.com/g-AI-org/swe-rules/blob/main/docs/models-and-agents.html#selection).
    Supply only eligible IDs. An unlisted or missing model needs a fresh
    decision. The tool never substitutes a different model.
 4. Run the check below before dispatch. It checks the proposed ID against
@@ -42,7 +46,7 @@ prompts or secrets on a command line.
 ## Worker launches
 
 The optional [Antigravity hook](launch_guard.py) checks new T3 thread,
-batch and delegation calls. The workspace installs it for
+batch and delegation calls. A workspace can install it for
 [`PreToolUse`](https://antigravity.google/docs/hooks/?tab=cli).
 It rejects missing model or provider choices and returns a request for
 review for premium or unknown IDs. Normal client permissions still apply.
@@ -50,7 +54,7 @@ It never changes the request, contacts the provider or reads transcripts.
 The host can skip hooks on errors or in untrusted workspaces. Check actual
 model selections after launch and treat billing controls separately.
 
-Use the shared [conversation guidance](../swe-rules/docs/models-and-agents.html#dialogue)
+Use the shared [conversation guidance](https://github.com/g-AI-org/swe-rules/blob/main/docs/models-and-agents.html#dialogue)
 to offer direct user feedback where it would help. That choice is independent
 of the model and the spending decision.
 
